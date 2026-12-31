@@ -1,15 +1,28 @@
 # Automatic Night Light
 
-An Arduino Uno samples a light sensor on A0 and a sensitivity dial on A1. It switches on the LED on PWM pin 9 in darkness and fades it over about five seconds.
+An Arduino Uno night light with adjustable sensitivity, hysteresis and a gradual PWM fade when the room brightens.
 
-## Getting started
+## Signal path
 
-Open the sketch in Arduino IDE and select Arduino Uno. Export a HEX file for simulation or upload the sketch to the Uno. The host test runs with `g++ -std=c++17 tests/sensors.cpp -o sensors.exe` and `.\sensors.exe`.
+| Pin | Role |
+| --- | --- |
+| A0 | Light sensor. The sketch expects a higher raw reading in darkness. |
+| A1 | Potentiometer controlling the switch threshold |
+| D9 | PWM output for LED brightness |
 
-## Project files
+[The sketch](night_light/night_light.ino) separates the on and off thresholds by 50 ADC counts to reduce flicker. The LED turns on at full brightness in the dark. When the room brightens, it fades by one step every 20 ms for about five seconds. The sensor is still sampled during the fade.
 
-- Start with `night_light/night_light.ino`.
+## Run the simulation
 
-## Notes
+Use a C++17 compiler from PowerShell. No board is required for this test.
 
-The sensitivity range now leaves room for the off threshold at both ends. The host test uses simulated readings and does not test hardware.
+```powershell
+g++ -std=c++17 tests/sensors.cpp -o sensors.exe
+.\sensors.exe
+```
+
+[The host test](tests/sensors.cpp) checks the dark and bright extremes, the fade sequence and all 1,024 dial positions with simulated readings.
+
+## Try the sketch
+
+Open `night_light/night_light.ino` in Arduino IDE and select the Uno. Verify the sketch before uploading it to a board. The host test covers control logic only.
